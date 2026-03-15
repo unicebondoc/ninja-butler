@@ -1,0 +1,11 @@
+memory/*.md
+
+memory/*.json
+
+USER.md
+
+.env
+
+__pycache__
+
+.DS_Store
