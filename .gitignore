@@ -1,11 +1,17 @@
+node_modules/
+
+.env
+
+*.env
+
 memory/*.md
 
 memory/*.json
 
 USER.md
 
-.env
+.DS_Store
 
 __pycache__
 
-.DS_Store
+*.pyc
