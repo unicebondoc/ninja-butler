@@ -2,31 +2,30 @@
 
 > *"As you wish, master."*
 
-A highly skilled digital ninja butler operating in the shadows — witty, sarcastic, and deadly efficient. Ninja Butler is a local-first AI personal assistant built on [OpenClaw](https://github.com/openclaw), powered by [Ollama](https://ollama.com) with Qwen 2.5 for private, offline-capable AI execution.
+A highly skilled digital ninja butler operating in the shadows — witty, sarcastic, and deadly efficient. Ninja Butler is a local-first AI personal assistant built on [OpenClaw](https://github.com/openclaw), powered by [Ollama](https://ollama.com) with MiniMax Text 2.7 for fast, cost-efficient AI execution on Linux.
 
 ---
 
 ## What It Does
 
-Ninja Butler acts as a proactive digital secretary — managing your daily life through natural language with zero cloud dependency by default.
+Ninja Butler acts as a proactive digital secretary — managing your daily life through natural language via Telegram.
 
 - 🗓️ **Task management** — Create, list, and manage tasks via TickTick integration
 - 🌤️ **Weather lookups** — Local weather via shell script
 - 🐙 **GitHub queries** — Check repo status, issues, and activity
-- 📓 **Memory system** — Persistent daily notes and long-term curated memory across sessions
-- 💓 **Heartbeat system** — Proactive check-ins: emails, calendar, weather, mentions
-- 🎭 **Multi-platform** — Works in terminal, Discord, WhatsApp, Slack
-- 🔄 **Multi-model switching** — Switch between local and cloud LLMs on the fly
+- 🧠 **Memory system** — Persistent daily notes and long-term curated memory via OpenClaw's native memory backend
+- 💓 **Heartbeat system** — Proactive check-ins: tasks, weather, calendar, mentions
+- 📱 **Telegram interface** — Full natural language control from your phone
 
 ---
 
-## Model Modes
+## Model
 
 | Command | Model | Use Case |
-|---|---|---|
-| `/home` | `ollama/qwen2.5:32b` | Powerful tasks, plugged in |
-| `/light` | `ollama/qwen2.5:7b` | Fast daily tasks, default |
-| `/travel` | `openai/gpt-4o-mini` | Cloud mode, on battery |
+|---------|-------|----------|
+| Default | `minimax-m2.7:cloud` via Ollama | Fast, cost-efficient, primary model |
+
+> Previously benchmarked against Qwen 2.5 (32b/7b) and GPT-4o-mini. MiniMax Text 2.7 won on speed, cost, and response quality for personal assistant workloads.
 
 ---
 
@@ -35,14 +34,14 @@ Ninja Butler acts as a proactive digital secretary — managing your daily life 
 ```
 ninja-butler/
 ├── IDENTITY.md       # Who Ninja Butler is — personality, name, vibe
-├── SOUL.md           # Model modes and startup config
+├── SOUL.md           # Model config and startup settings
 ├── AGENTS.md         # Core agent rules — memory, tools, red lines
 ├── HEARTBEAT.md      # Proactive check-in schedule and tasks
 ├── TOOLS.md          # Local setup notes (paths, project IDs — personalise this)
 ├── get_weather.sh    # Weather lookup shell script
 ├── skills/
 │   ├── github/       # GitHub skill — repo queries, status checks
-│   └── ticktick/     # TickTick skill — task management via Bun/TypeScript
+│   └── ticktick/     # TickTick skill — task management via TypeScript
 └── memory/           # Session memory (gitignored — personal data)
     └── .gitkeep
 ```
@@ -51,12 +50,13 @@ ninja-butler/
 
 ## Tech Stack
 
-- **[OpenClaw](https://github.com/openclaw)** — Local AI agent framework
-- **[Ollama](https://ollama.com)** — Local LLM inference engine
-- **Qwen 2.5 7b / 32b** — Primary local models
-- **OpenAI GPT-4o-mini** — Cloud fallback
+- **[OpenClaw](https://github.com/openclaw)** — Local AI agent framework with native memory backend
+- **[Ollama](https://ollama.com)** — LLM inference engine
+- **MiniMax Text 2.7** — Primary model (`minimax-m2.7:cloud`)
+- **Telegram Bot API** — Primary interface
 - **TypeScript + Bun** — TickTick integration scripts
-- **Shell (zsh/bash)** — Weather and utility scripts
+- **Shell (bash)** — Weather and utility scripts
+- **Zorin OS (Linux)** — Host OS on repurposed iMac
 
 ---
 
@@ -65,18 +65,17 @@ ninja-butler/
 ### Prerequisites
 
 ```bash
-# Install Ollama
-brew install ollama
+# Install Ollama (Linux)
+curl -fsSL https://ollama.com/install.sh | sh
 
-# Pull models
-ollama pull qwen2.5:7b
-ollama pull qwen2.5:32b
+# Pull model
+ollama pull minimax-m2.7:cloud
 
 # Install Bun (for TickTick scripts)
 curl -fsSL https://bun.sh/install | bash
 
 # Install OpenClaw
-npm install -g openclaw  # or follow OpenClaw docs
+npm install -g openclaw
 ```
 
 ### Configure
@@ -86,13 +85,9 @@ npm install -g openclaw  # or follow OpenClaw docs
 git clone https://github.com/unicebondoc/ninja-butler.git
 cd ninja-butler
 
-# Copy and personalise your local config
-cp TOOLS.md.example TOOLS.md
 # Edit TOOLS.md with your TickTick project IDs and local paths
 
-# Create your USER.md (gitignored — personal context for the butler)
-cp USER.md.example USER.md
-# Edit with your name, preferences, and context
+# Optional: create USER.md with your name and preferences (gitignored — see AGENTS.md)
 ```
 
 ### Run
@@ -100,18 +95,13 @@ cp USER.md.example USER.md
 ```bash
 # Start OpenClaw pointing to this workspace
 openclaw --workspace ./ninja-butler
-
-# Switch models at runtime
-/light    # fast local
-/home     # powerful local
-/travel   # cloud
 ```
 
 ---
 
 ## Memory System
 
-Ninja Butler maintains two layers of memory:
+Ninja Butler uses **OpenClaw's native memory backend** — no external database required.
 
 - **Daily logs** (`memory/YYYY-MM-DD.md`) — Raw session notes, auto-created each day
 - **Long-term memory** (`MEMORY.md`) — Curated insights, decisions, and context (gitignored)
@@ -132,10 +122,10 @@ Query repository status, recent commits, open issues, and activity directly thro
 
 ## Key Design Principles
 
-- **Local-first** — Runs entirely on-device by default, no data leaves your machine
+- **Local-first** — Runs entirely on-device, no data leaves your machine by default
 - **Privacy by design** — Memory and personal config are gitignored
 - **Proactive, not reactive** — Heartbeat system enables check-ins without prompting
-- **Multi-platform** — Adapts formatting for terminal, Discord, WhatsApp, Slack
+- **Telegram-native** — Designed for mobile-first use via Telegram bot
 - **Extensible** — Add new skills by dropping a folder into `skills/`
 
 ---
